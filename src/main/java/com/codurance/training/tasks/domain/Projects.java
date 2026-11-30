@@ -27,6 +27,10 @@ public final class Projects {
         task(id).uncheck();
     }
 
+    public void deadline(TaskId id, Day day) {
+        task(id).dueOn(day);
+    }
+
     public TaskReport report(TaskView view) {
         return view.arrange(this);
     }

@@ -1,6 +1,7 @@
 package com.codurance.training.tasks.infrastructure;
 
 import com.codurance.training.tasks.domain.ByProject;
+import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
@@ -35,6 +36,9 @@ final class CommandInterpreter {
                 case "uncheck":
                     projects.uncheck(new TaskId(commandRest[1]));
                     break;
+                case "deadline":
+                    deadline(commandRest[1]);
+                    break;
                 case "help":
                     help();
                     break;
@@ -58,6 +62,11 @@ final class CommandInterpreter {
         }
     }
 
+    private void deadline(String commandLine) {
+        String[] idDate = commandLine.split(" ", 2);
+        projects.deadline(new TaskId(idDate[0]), new Day(idDate[1]));
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -65,6 +74,7 @@ final class CommandInterpreter {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date>");
         out.println();
     }
 

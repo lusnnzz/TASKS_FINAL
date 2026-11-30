@@ -3,6 +3,7 @@ package com.codurance.training.tasks.domain;
 public final class Task {
     private final TaskId id;
     private final TaskDescription description;
+    private Deadline deadline = Deadline.none();
     private boolean done;
 
     Task(TaskId id, TaskDescription description) {
@@ -17,6 +18,10 @@ public final class Task {
 
     void uncheck() {
         done = false;
+    }
+
+    void dueOn(Day day) {
+        deadline = new Deadline(day);
     }
 
     TaskId id() {

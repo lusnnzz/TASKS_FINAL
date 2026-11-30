@@ -74,6 +74,33 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void sets_a_deadline_on_an_existing_task() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-12-01");
+
+        assertThat(output, is(prompts(4)));
+    }
+
+    @Test
+    public void reports_a_missing_task_when_setting_a_deadline() {
+        assertThat(run("deadline 7 2026-12-01"), is(PROMPT
+                + lines("Could not find a task with an ID of 7.") + PROMPT));
+    }
+
+    @Test
+    public void rejects_deadlines_with_an_invalid_date() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 tomorrow");
+
+        assertThat(output, is(prompts(3)
+                + lines("Invalid date \"tomorrow\": use the format yyyy-MM-dd.") + PROMPT));
+    }
+
+    @Test
     public void shows_help() {
         assertThat(run("help"), is(PROMPT + lines(
                 "Commands:",
@@ -82,6 +109,7 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <date>",
                 "") + PROMPT));
     }
 
