@@ -1,0 +1,120 @@
+package com.codurance.training.tasks;
+
+import java.io.BufferedReader;
+import java.io.PrintWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
+import org.junit.Test;
+
+import static java.lang.System.lineSeparator;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+
+public final class ApplicationTest {
+    private static final String PROMPT = "> ";
+
+    @Test
+    public void shows_nothing_when_there_are_no_projects() {
+        assertThat(run("show"), is(PROMPT + PROMPT));
+    }
+
+    @Test
+    public void shows_projects_with_their_tasks() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add project training",
+                "add task training Four Elements of Simple Design",
+                "show");
+
+        assertThat(output, is(prompts(6) + lines(
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "training",
+                "    [ ] 3: Four Elements of Simple Design",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void checks_and_unchecks_tasks() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "check 1",
+                "show",
+                "uncheck 1",
+                "show");
+
+        assertThat(output, is(prompts(5) + lines(
+                "secrets",
+                "    [x] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "") + prompts(2) + lines(
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void reports_a_missing_project_when_adding_a_task() {
+        assertThat(run("add task nowhere Something"), is(PROMPT
+                + lines("Could not find a project with the name \"nowhere\".") + PROMPT));
+    }
+
+    @Test
+    public void reports_a_missing_task_when_checking_or_unchecking() {
+        assertThat(run("check 7", "uncheck 7"), is(PROMPT
+                + lines("Could not find a task with an ID of 7.") + PROMPT
+                + lines("Could not find a task with an ID of 7.") + PROMPT));
+    }
+
+    @Test
+    public void shows_help() {
+        assertThat(run("help"), is(PROMPT + lines(
+                "Commands:",
+                "  show",
+                "  add project <project name>",
+                "  add task <project name> <task description>",
+                "  check <task ID>",
+                "  uncheck <task ID>",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void reports_unknown_commands() {
+        assertThat(run("dance"), is(PROMPT
+                + lines("I don't know what the command \"dance\" is.") + PROMPT));
+    }
+
+    private static String run(String... commands) {
+        StringBuilder input = new StringBuilder();
+        for (String command : commands) {
+            input.append(command).append(lineSeparator());
+        }
+        input.append("quit").append(lineSeparator());
+        StringWriter output = new StringWriter();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output)).run();
+        return output.toString();
+    }
+
+    private static String prompts(int count) {
+        StringBuilder prompts = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            prompts.append(PROMPT);
+        }
+        return prompts.toString();
+    }
+
+    private static String lines(String... lines) {
+        StringBuilder text = new StringBuilder();
+        for (String line : lines) {
+            text.append(line).append(lineSeparator());
+        }
+        return text.toString();
+    }
+}
