@@ -45,6 +45,9 @@ final class CommandInterpreter {
                 case "deadline":
                     deadline(commandRest[1]);
                     break;
+                case "delete":
+                    projects.delete(new TaskId(commandRest[1]));
+                    break;
                 case "today":
                     printer.print(projects.report(new DueToday(clock)));
                     break;
@@ -93,6 +96,7 @@ final class CommandInterpreter {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
+        out.println("  delete <task ID>");
         out.println("  today");
         out.println();
     }

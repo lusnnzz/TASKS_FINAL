@@ -50,6 +50,23 @@ public final class ProjectsTest {
         projects.addTask(new ProjectName("a"), new TaskId("x"), new TaskDescription("second"));
     }
 
+    @Test
+    public void deletes_a_task_permanently() {
+        projects.addProject(new ProjectName("a"));
+        projects.addTask(new ProjectName("a"), new TaskDescription("first"));
+        projects.addTask(new ProjectName("a"), new TaskDescription("second"));
+
+        projects.delete(new TaskId("1"));
+
+        assertThat(projects.report(new ByProject()).sections().get(0).tasks().size(), is(1));
+        assertThat(firstTask().description(), is("second"));
+    }
+
+    @Test(expected = TaskNotFound.class)
+    public void rejects_deleting_unknown_tasks() {
+        projects.delete(new TaskId("99"));
+    }
+
     private TaskRecord firstTask() {
         return projects.report(new ByProject()).sections().get(0).tasks().get(0);
     }

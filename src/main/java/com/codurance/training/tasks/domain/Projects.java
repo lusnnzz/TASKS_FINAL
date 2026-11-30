@@ -39,6 +39,11 @@ public final class Projects {
         task(id).dueOn(day);
     }
 
+    public void delete(TaskId id) {
+        Task task = task(id);
+        projects.values().forEach(project -> project.remove(task));
+    }
+
     public TaskReport report(TaskView view) {
         return view.arrange(this);
     }

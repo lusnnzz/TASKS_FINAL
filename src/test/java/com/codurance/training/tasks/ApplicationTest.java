@@ -188,6 +188,42 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void deletes_a_task() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "delete 1",
+                "show");
+
+        assertThat(output, is(prompts(5) + lines(
+                "secrets",
+                "    [ ] 2: Destroy all humans.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void deleted_ids_are_not_reused() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "delete 1",
+                "add task secrets Destroy all humans.",
+                "show");
+
+        assertThat(output, is(prompts(5) + lines(
+                "secrets",
+                "    [ ] 2: Destroy all humans.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void reports_a_missing_task_when_deleting() {
+        assertThat(run("delete 7"), is(PROMPT
+                + lines("Could not find a task with an ID of 7.") + PROMPT));
+    }
+
+    @Test
     public void shows_help() {
         assertThat(run("help"), is(PROMPT + lines(
                 "Commands:",
@@ -197,6 +233,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
+                "  delete <task ID>",
                 "  today",
                 "") + PROMPT));
     }
