@@ -136,12 +136,64 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void tasks_can_have_custom_alphanumeric_ids() {
+        String output = run(
+                "add project secrets",
+                "add task secrets --id=donuts Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "check donuts",
+                "show");
+
+        assertThat(output, is(prompts(5) + lines(
+                "secrets",
+                "    [x] donuts: Eat more donuts.",
+                "    [ ] 1: Destroy all humans.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void sequential_ids_skip_the_ones_taken_by_custom_ids() {
+        String output = run(
+                "add project secrets",
+                "add task secrets --id=1 Custom.",
+                "add task secrets Generated.",
+                "show");
+
+        assertThat(output, is(prompts(4) + lines(
+                "secrets",
+                "    [ ] 1: Custom.",
+                "    [ ] 2: Generated.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void rejects_custom_ids_with_spaces_or_special_characters() {
+        String output = run(
+                "add project secrets",
+                "add task secrets --id=my-id Something.");
+
+        assertThat(output, is(prompts(2)
+                + lines("Invalid task ID \"my-id\": only letters and digits are allowed.") + PROMPT));
+    }
+
+    @Test
+    public void rejects_duplicate_custom_ids() {
+        String output = run(
+                "add project secrets",
+                "add task secrets --id=a First.",
+                "add task secrets --id=a Second.");
+
+        assertThat(output, is(prompts(3)
+                + lines("A task with an ID of a already exists.") + PROMPT));
+    }
+
+    @Test
     public void shows_help() {
         assertThat(run("help"), is(PROMPT + lines(
                 "Commands:",
                 "  show",
                 "  add project <project name>",
-                "  add task <project name> <task description>",
+                "  add task <project name> [--id=<task ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",

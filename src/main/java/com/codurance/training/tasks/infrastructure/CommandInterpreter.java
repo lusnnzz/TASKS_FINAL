@@ -12,6 +12,8 @@ import com.codurance.training.tasks.domain.TaskListException;
 import java.io.PrintWriter;
 
 final class CommandInterpreter {
+    private static final String ID_OPTION = "--id=";
+
     private final Projects projects = new Projects();
     private final PrintWriter out;
     private final ReportPrinter printer;
@@ -65,7 +67,16 @@ final class CommandInterpreter {
             projects.addProject(new ProjectName(subcommandRest[1]));
         } else if (subcommand.equals("task")) {
             String[] projectTask = subcommandRest[1].split(" ", 2);
-            projects.addTask(new ProjectName(projectTask[0]), new TaskDescription(projectTask[1]));
+            addTask(new ProjectName(projectTask[0]), projectTask[1]);
+        }
+    }
+
+    private void addTask(ProjectName project, String idAndDescription) {
+        if (idAndDescription.startsWith(ID_OPTION)) {
+            String[] idDescription = idAndDescription.substring(ID_OPTION.length()).split(" ", 2);
+            projects.addTask(project, new TaskId(idDescription[0]), new TaskDescription(idDescription[1]));
+        } else {
+            projects.addTask(project, new TaskDescription(idAndDescription));
         }
     }
 
@@ -78,7 +89,7 @@ final class CommandInterpreter {
         out.println("Commands:");
         out.println("  show");
         out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> [--id=<task ID>] <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");

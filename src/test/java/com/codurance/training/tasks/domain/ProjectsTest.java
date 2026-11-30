@@ -43,6 +43,13 @@ public final class ProjectsTest {
         projects.check(new TaskId("99"));
     }
 
+    @Test(expected = DuplicateTaskId.class)
+    public void rejects_a_custom_id_that_is_already_taken() {
+        projects.addProject(new ProjectName("a"));
+        projects.addTask(new ProjectName("a"), new TaskId("x"), new TaskDescription("first"));
+        projects.addTask(new ProjectName("a"), new TaskId("x"), new TaskDescription("second"));
+    }
+
     private TaskRecord firstTask() {
         return projects.report(new ByProject()).sections().get(0).tasks().get(0);
     }

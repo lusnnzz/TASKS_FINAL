@@ -19,6 +19,14 @@ public final class Projects {
         project.add(new Task(currentId(), description));
     }
 
+    public void addTask(ProjectName projectName, TaskId id, TaskDescription description) {
+        Project project = project(projectName);
+        if (find(id).isPresent()) {
+            throw new DuplicateTaskId(id);
+        }
+        project.add(new Task(id, description));
+    }
+
     public void check(TaskId id) {
         task(id).check();
     }
