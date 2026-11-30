@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.domain;
 
+import java.util.function.Consumer;
+
 public final class Task {
     private final TaskId id;
     private final TaskDescription description;
@@ -22,6 +24,12 @@ public final class Task {
 
     void dueOn(Day day) {
         deadline = new Deadline(day);
+    }
+
+    void ifPendingDueOn(Day day, Consumer<TaskRecord> action) {
+        if (!done) {
+            deadline.ifDueOn(day, () -> action.accept(record()));
+        }
     }
 
     TaskId id() {

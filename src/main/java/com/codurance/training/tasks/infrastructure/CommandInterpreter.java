@@ -1,7 +1,9 @@
 package com.codurance.training.tasks.infrastructure;
 
 import com.codurance.training.tasks.domain.ByProject;
+import com.codurance.training.tasks.domain.Clock;
 import com.codurance.training.tasks.domain.Day;
+import com.codurance.training.tasks.domain.DueToday;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
@@ -13,9 +15,11 @@ final class CommandInterpreter {
     private final Projects projects = new Projects();
     private final PrintWriter out;
     private final ReportPrinter printer;
+    private final Clock clock;
 
-    CommandInterpreter(PrintWriter out) {
+    CommandInterpreter(PrintWriter out, Clock clock) {
         this.out = out;
+        this.clock = clock;
         this.printer = new ReportPrinter(out);
     }
 
@@ -38,6 +42,9 @@ final class CommandInterpreter {
                     break;
                 case "deadline":
                     deadline(commandRest[1]);
+                    break;
+                case "today":
+                    printer.print(projects.report(new DueToday(clock)));
                     break;
                 case "help":
                     help();
@@ -75,6 +82,7 @@ final class CommandInterpreter {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
+        out.println("  today");
         out.println();
     }
 

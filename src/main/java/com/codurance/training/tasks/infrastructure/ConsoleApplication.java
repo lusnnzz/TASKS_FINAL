@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.infrastructure;
 
+import com.codurance.training.tasks.domain.Clock;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -11,10 +12,10 @@ public final class ConsoleApplication {
     private final PrintWriter out;
     private final CommandInterpreter interpreter;
 
-    public ConsoleApplication(BufferedReader in, PrintWriter out) {
+    public ConsoleApplication(BufferedReader in, PrintWriter out, Clock clock) {
         this.in = in;
         this.out = out;
-        this.interpreter = new CommandInterpreter(out);
+        this.interpreter = new CommandInterpreter(out, clock);
     }
 
     public void run() {

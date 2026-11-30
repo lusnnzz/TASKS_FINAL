@@ -15,6 +15,12 @@ public final class Deadline implements Comparable<Deadline> {
         this.day = null;
     }
 
+    void ifDueOn(Day today, Runnable action) {
+        if (day != null && day.equals(today)) {
+            action.run();
+        }
+    }
+
     public static Deadline none() {
         return NONE;
     }

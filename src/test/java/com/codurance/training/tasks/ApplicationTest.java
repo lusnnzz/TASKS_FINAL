@@ -12,6 +12,7 @@ import static org.hamcrest.Matchers.is;
 
 public final class ApplicationTest {
     private static final String PROMPT = "> ";
+    private static final String TODAY = "2026-11-30";
 
     @Test
     public void shows_nothing_when_there_are_no_projects() {
@@ -101,6 +102,40 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void today_lists_pending_tasks_due_today() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add task secrets Take a nap.",
+                "deadline 1 2026-11-30",
+                "deadline 2 2026-12-01",
+                "today");
+
+        assertThat(output, is(prompts(7) + lines(
+                "Due today",
+                "    [ ] 1: Eat more donuts.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void today_leaves_out_tasks_that_are_done() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-11-30",
+                "check 1",
+                "today");
+
+        assertThat(output, is(prompts(6)));
+    }
+
+    @Test
+    public void today_shows_nothing_when_no_task_is_due() {
+        assertThat(run("today"), is(PROMPT + PROMPT));
+    }
+
+    @Test
     public void shows_help() {
         assertThat(run("help"), is(PROMPT + lines(
                 "Commands:",
@@ -110,6 +145,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
+                "  today",
                 "") + PROMPT));
     }
 
@@ -126,7 +162,7 @@ public final class ApplicationTest {
         }
         input.append("quit").append(lineSeparator());
         StringWriter output = new StringWriter();
-        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output)).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output), new FixedClock(TODAY)).run();
         return output.toString();
     }
 
