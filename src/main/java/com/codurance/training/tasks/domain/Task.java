@@ -1,0 +1,29 @@
+package com.codurance.training.tasks.domain;
+
+public final class Task {
+    private final TaskId id;
+    private final TaskDescription description;
+    private boolean done;
+
+    Task(TaskId id, TaskDescription description) {
+        this.id = id;
+        this.description = description;
+        this.done = false;
+    }
+
+    void check() {
+        done = true;
+    }
+
+    void uncheck() {
+        done = false;
+    }
+
+    TaskId id() {
+        return id;
+    }
+
+    TaskRecord record() {
+        return new TaskRecord(id.toString(), description.toString(), done);
+    }
+}

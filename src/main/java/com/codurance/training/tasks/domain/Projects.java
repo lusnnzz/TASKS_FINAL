@@ -1,0 +1,73 @@
+package com.codurance.training.tasks.domain;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+public final class Projects {
+    private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private long lastId = 0;
+
+    public void addProject(ProjectName name) {
+        projects.put(name, new Project(name));
+    }
+
+    public void addTask(ProjectName projectName, TaskDescription description) {
+        Project project = project(projectName);
+        advanceToFreeId();
+        project.add(new Task(currentId(), description));
+    }
+
+    public void check(TaskId id) {
+        task(id).check();
+    }
+
+    public void uncheck(TaskId id) {
+        task(id).uncheck();
+    }
+
+    public TaskReport report(TaskView view) {
+        return view.arrange(this);
+    }
+
+    void forEachProject(Consumer<Project> action) {
+        projects.values().forEach(action);
+    }
+
+    void forEachTask(Consumer<Task> action) {
+        projects.values().forEach(project -> project.forEachTask(action));
+    }
+
+    private Project project(ProjectName name) {
+        Project project = projects.get(name);
+        if (project == null) {
+            throw new ProjectNotFound(name);
+        }
+        return project;
+    }
+
+    private Task task(TaskId id) {
+        return find(id).orElseThrow(() -> new TaskNotFound(id));
+    }
+
+    private Optional<Task> find(TaskId id) {
+        for (Project project : projects.values()) {
+            Optional<Task> task = project.find(id);
+            if (task.isPresent()) {
+                return task;
+            }
+        }
+        return Optional.empty();
+    }
+
+    private void advanceToFreeId() {
+        do {
+            lastId++;
+        } while (find(currentId()).isPresent());
+    }
+
+    private TaskId currentId() {
+        return new TaskId(String.valueOf(lastId));
+    }
+}

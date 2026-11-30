@@ -1,0 +1,49 @@
+package com.codurance.training.tasks.domain;
+
+import org.junit.Test;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+
+public final class ProjectsTest {
+    private final Projects projects = new Projects();
+
+    @Test
+    public void assigns_sequential_ids_across_projects() {
+        projects.addProject(new ProjectName("a"));
+        projects.addProject(new ProjectName("b"));
+        projects.addTask(new ProjectName("a"), new TaskDescription("first"));
+        projects.addTask(new ProjectName("b"), new TaskDescription("second"));
+
+        TaskReport report = projects.report(new ByProject());
+
+        assertThat(report.sections().get(0).tasks().get(0).id(), is("1"));
+        assertThat(report.sections().get(1).tasks().get(0).id(), is("2"));
+    }
+
+    @Test
+    public void checks_and_unchecks_a_task() {
+        projects.addProject(new ProjectName("a"));
+        projects.addTask(new ProjectName("a"), new TaskDescription("first"));
+
+        projects.check(new TaskId("1"));
+        assertThat(firstTask().done(), is(true));
+
+        projects.uncheck(new TaskId("1"));
+        assertThat(firstTask().done(), is(false));
+    }
+
+    @Test(expected = ProjectNotFound.class)
+    public void rejects_tasks_for_unknown_projects() {
+        projects.addTask(new ProjectName("nowhere"), new TaskDescription("lost"));
+    }
+
+    @Test(expected = TaskNotFound.class)
+    public void rejects_checking_unknown_tasks() {
+        projects.check(new TaskId("99"));
+    }
+
+    private TaskRecord firstTask() {
+        return projects.report(new ByProject()).sections().get(0).tasks().get(0);
+    }
+}
