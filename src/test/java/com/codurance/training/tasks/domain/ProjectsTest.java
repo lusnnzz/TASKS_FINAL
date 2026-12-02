@@ -6,7 +6,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public final class ProjectsTest {
-    private final Projects projects = new Projects();
+    private final Projects projects = new Projects(new StubClock("2026-11-30"));
 
     @Test
     public void assigns_sequential_ids_across_projects() {

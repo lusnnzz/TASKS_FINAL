@@ -6,13 +6,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public final class DueTodayTest {
-    private final Projects projects = new Projects();
-    private final Clock clock = new Clock() {
-        @Override
-        public Day today() {
-            return new Day("2026-11-30");
-        }
-    };
+    private final StubClock clock = new StubClock("2026-11-30");
+    private final Projects projects = new Projects(clock);
 
     @Test
     public void includes_only_pending_tasks_with_todays_deadline() {

@@ -4,13 +4,9 @@ import com.codurance.training.tasks.domain.Clock;
 import com.codurance.training.tasks.domain.Day;
 
 final class FixedClock implements Clock {
-    private Day today;
+    private final Day today;
 
     FixedClock(String isoDate) {
-        this.today = new Day(isoDate);
-    }
-
-    void setToday(String isoDate) {
         this.today = new Day(isoDate);
     }
 

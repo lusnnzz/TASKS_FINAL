@@ -7,7 +7,12 @@ import java.util.function.Consumer;
 
 public final class Projects {
     private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private final Clock clock;
     private long lastId = 0;
+
+    public Projects(Clock clock) {
+        this.clock = clock;
+    }
 
     public void addProject(ProjectName name) {
         projects.put(name, new Project(name));
@@ -16,7 +21,7 @@ public final class Projects {
     public void addTask(ProjectName projectName, TaskDescription description) {
         Project project = project(projectName);
         advanceToFreeId();
-        project.add(new Task(currentId(), description));
+        project.add(new Task(currentId(), description, clock.today()));
     }
 
     public void addTask(ProjectName projectName, TaskId id, TaskDescription description) {
@@ -24,7 +29,7 @@ public final class Projects {
         if (find(id).isPresent()) {
             throw new DuplicateTaskId(id);
         }
-        project.add(new Task(id, description));
+        project.add(new Task(id, description, clock.today()));
     }
 
     public void check(TaskId id) {

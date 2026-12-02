@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.infrastructure;
 
+import com.codurance.training.tasks.domain.ByCreationDate;
+import com.codurance.training.tasks.domain.ByDeadline;
 import com.codurance.training.tasks.domain.ByProject;
 import com.codurance.training.tasks.domain.Clock;
 import com.codurance.training.tasks.domain.Day;
@@ -9,12 +11,16 @@ import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
 import com.codurance.training.tasks.domain.TaskId;
 import com.codurance.training.tasks.domain.TaskListException;
+import com.codurance.training.tasks.domain.TaskView;
 import java.io.PrintWriter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 final class CommandInterpreter {
     private static final String ID_OPTION = "--id=";
 
-    private final Projects projects = new Projects();
+    private final Projects projects;
+    private final Map<String, TaskView> views = new LinkedHashMap<>();
     private final PrintWriter out;
     private final ReportPrinter printer;
     private final Clock clock;
@@ -22,6 +28,10 @@ final class CommandInterpreter {
     CommandInterpreter(PrintWriter out, Clock clock) {
         this.out = out;
         this.clock = clock;
+        this.projects = new Projects(clock);
+        views.put("project", new ByProject());
+        views.put("date", new ByCreationDate());
+        views.put("deadline", new ByDeadline());
         this.printer = new ReportPrinter(out);
     }
 
@@ -30,8 +40,8 @@ final class CommandInterpreter {
         String command = commandRest[0];
         try {
             switch (command) {
-                case "show":
-                    printer.print(projects.report(new ByProject()));
+                case "view":
+                    view(commandLine, commandRest[1]);
                     break;
                 case "add":
                     add(commandRest[1]);
@@ -63,6 +73,15 @@ final class CommandInterpreter {
         }
     }
 
+    private void view(String commandLine, String arguments) {
+        String[] byView = arguments.split(" ", 2);
+        if (byView.length == 2 && byView[0].equals("by") && views.containsKey(byView[1])) {
+            printer.print(projects.report(views.get(byView[1])));
+        } else {
+            error(commandLine);
+        }
+    }
+
     private void add(String commandLine) {
         String[] subcommandRest = commandLine.split(" ", 2);
         String subcommand = subcommandRest[0];
@@ -90,7 +109,9 @@ final class CommandInterpreter {
 
     private void help() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by date");
+        out.println("  view by deadline");
+        out.println("  view by project");
         out.println("  add project <project name>");
         out.println("  add task <project name> [--id=<task ID>] <task description>");
         out.println("  check <task ID>");

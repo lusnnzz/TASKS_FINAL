@@ -1,5 +1,6 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Clock;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
@@ -16,7 +17,7 @@ public final class ApplicationTest {
 
     @Test
     public void shows_nothing_when_there_are_no_projects() {
-        assertThat(run("show"), is(PROMPT + PROMPT));
+        assertThat(run("view by project"), is(PROMPT + PROMPT));
     }
 
     @Test
@@ -27,7 +28,7 @@ public final class ApplicationTest {
                 "add task secrets Destroy all humans.",
                 "add project training",
                 "add task training Four Elements of Simple Design",
-                "show");
+                "view by project");
 
         assertThat(output, is(prompts(6) + lines(
                 "secrets",
@@ -46,9 +47,9 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "check 1",
-                "show",
+                "view by project",
                 "uncheck 1",
-                "show");
+                "view by project");
 
         assertThat(output, is(prompts(5) + lines(
                 "secrets",
@@ -142,7 +143,7 @@ public final class ApplicationTest {
                 "add task secrets --id=donuts Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "check donuts",
-                "show");
+                "view by project");
 
         assertThat(output, is(prompts(5) + lines(
                 "secrets",
@@ -157,7 +158,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets --id=1 Custom.",
                 "add task secrets Generated.",
-                "show");
+                "view by project");
 
         assertThat(output, is(prompts(4) + lines(
                 "secrets",
@@ -194,7 +195,7 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "delete 1",
-                "show");
+                "view by project");
 
         assertThat(output, is(prompts(5) + lines(
                 "secrets",
@@ -209,7 +210,7 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "delete 1",
                 "add task secrets Destroy all humans.",
-                "show");
+                "view by project");
 
         assertThat(output, is(prompts(5) + lines(
                 "secrets",
@@ -224,10 +225,67 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void views_tasks_grouped_by_creation_date() {
+        String output = run(new ScriptedClock("2026-11-29", "2026-11-28", "2026-11-29"),
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add project training",
+                "add task training Four Elements of Simple Design",
+                "view by date");
+
+        assertThat(output, is(prompts(6) + lines(
+                "2026-11-28",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "2026-11-29",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 3: Four Elements of Simple Design",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void views_tasks_grouped_by_deadline_with_undated_tasks_last() {
+        String output = run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add task secrets Take a nap.",
+                "deadline 1 2026-12-02",
+                "deadline 3 2026-12-01",
+                "view by deadline");
+
+        assertThat(output, is(prompts(7) + lines(
+                "2026-12-01",
+                "    [ ] 3: Take a nap.",
+                "",
+                "2026-12-02",
+                "    [ ] 1: Eat more donuts.",
+                "",
+                "No deadline",
+                "    [ ] 2: Destroy all humans.",
+                "") + PROMPT));
+    }
+
+    @Test
+    public void reports_unknown_views() {
+        assertThat(run("view by mood"), is(PROMPT
+                + lines("I don't know what the command \"view by mood\" is.") + PROMPT));
+    }
+
+    @Test
+    public void the_old_show_command_is_gone() {
+        assertThat(run("show"), is(PROMPT
+                + lines("I don't know what the command \"show\" is.") + PROMPT));
+    }
+
+    @Test
     public void shows_help() {
         assertThat(run("help"), is(PROMPT + lines(
                 "Commands:",
-                "  show",
+                "  view by date",
+                "  view by deadline",
+                "  view by project",
                 "  add project <project name>",
                 "  add task <project name> [--id=<task ID>] <task description>",
                 "  check <task ID>",
@@ -245,13 +303,17 @@ public final class ApplicationTest {
     }
 
     private static String run(String... commands) {
+        return run(new FixedClock(TODAY), commands);
+    }
+
+    private static String run(Clock clock, String... commands) {
         StringBuilder input = new StringBuilder();
         for (String command : commands) {
             input.append(command).append(lineSeparator());
         }
         input.append("quit").append(lineSeparator());
         StringWriter output = new StringWriter();
-        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output), new FixedClock(TODAY)).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output), clock).run();
         return output.toString();
     }
 

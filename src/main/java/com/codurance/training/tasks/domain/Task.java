@@ -5,12 +5,14 @@ import java.util.function.Consumer;
 public final class Task {
     private final TaskId id;
     private final TaskDescription description;
+    private final Day createdOn;
     private Deadline deadline = Deadline.none();
     private boolean done;
 
-    Task(TaskId id, TaskDescription description) {
+    Task(TaskId id, TaskDescription description, Day createdOn) {
         this.id = id;
         this.description = description;
+        this.createdOn = createdOn;
         this.done = false;
     }
 
@@ -30,6 +32,14 @@ public final class Task {
         if (!done) {
             deadline.ifDueOn(day, () -> action.accept(record()));
         }
+    }
+
+    Day createdOn() {
+        return createdOn;
+    }
+
+    Deadline deadline() {
+        return deadline;
     }
 
     TaskId id() {
