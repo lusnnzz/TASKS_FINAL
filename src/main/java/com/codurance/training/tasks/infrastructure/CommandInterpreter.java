@@ -16,26 +16,26 @@ import java.io.PrintWriter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-final class CommandInterpreter {
+public final class CommandInterpreter {
     private static final String ID_OPTION = "--id=";
 
     private final Projects projects;
     private final Map<String, TaskView> views = new LinkedHashMap<>();
     private final PrintWriter out;
-    private final ReportPrinter printer;
     private final Clock clock;
+    private final ReportPrinter printer;
 
-    CommandInterpreter(PrintWriter out, Clock clock) {
+    public CommandInterpreter(PrintWriter out, Clock clock) {
         this.out = out;
         this.clock = clock;
+        this.printer = new ReportPrinter(out);
         this.projects = new Projects(clock);
         views.put("project", new ByProject());
         views.put("date", new ByCreationDate());
         views.put("deadline", new ByDeadline());
-        this.printer = new ReportPrinter(out);
     }
 
-    void execute(String commandLine) {
+    public void execute(String commandLine) {
         String[] commandRest = commandLine.split(" ", 2);
         String command = commandRest[0];
         try {

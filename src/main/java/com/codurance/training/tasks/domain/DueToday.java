@@ -1,8 +1,9 @@
 package com.codurance.training.tasks.domain;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class DueToday implements TaskView {
     private final Clock clock;
@@ -15,10 +16,11 @@ public final class DueToday implements TaskView {
     public TaskReport arrange(Projects projects) {
         Day today = clock.today();
         List<TaskRecord> due = new ArrayList<>();
-        projects.forEachTask(task -> task.ifPendingDueOn(today, due::add));
-        if (due.isEmpty()) {
-            return new TaskReport(Collections.<ReportSection>emptyList());
+        projects.forEachTask(task -> task.addIfPendingDueOn(today, due));
+        Map<String, List<TaskRecord>> sections = new LinkedHashMap<>();
+        if (!due.isEmpty()) {
+            sections.put("Due today", due);
         }
-        return new TaskReport(Collections.singletonList(new ReportSection("Due today", due)));
+        return new TaskReport(sections);
     }
 }

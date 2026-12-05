@@ -2,7 +2,6 @@ package com.codurance.training.tasks.domain;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 public final class Projects {
@@ -26,8 +25,8 @@ public final class Projects {
 
     public void addTask(ProjectName projectName, TaskId id, TaskDescription description) {
         Project project = project(projectName);
-        if (find(id).isPresent()) {
-            throw new DuplicateTaskId(id);
+        if (find(id) != null) {
+            throw new TaskListException("A task with an ID of " + id + " already exists.");
         }
         project.add(new Task(id, description, clock.today()));
     }
@@ -46,7 +45,9 @@ public final class Projects {
 
     public void delete(TaskId id) {
         Task task = task(id);
-        projects.values().forEach(project -> project.remove(task));
+        for (Project project : projects.values()) {
+            project.remove(task);
+        }
     }
 
     public TaskReport report(TaskView view) {
@@ -54,39 +55,49 @@ public final class Projects {
     }
 
     void forEachProject(Consumer<Project> action) {
-        projects.values().forEach(action);
+        for (Project project : projects.values()) {
+            action.accept(project);
+        }
     }
 
     void forEachTask(Consumer<Task> action) {
-        projects.values().forEach(project -> project.forEachTask(action));
+        for (Project project : projects.values()) {
+            project.forEachTask(action);
+        }
     }
 
     private Project project(ProjectName name) {
         Project project = projects.get(name);
         if (project == null) {
-            throw new ProjectNotFound(name);
+            throw new TaskListException("Could not find a project with the name \"" + name + "\".");
         }
         return project;
     }
 
     private Task task(TaskId id) {
-        return find(id).orElseThrow(() -> new TaskNotFound(id));
+        Task task = find(id);
+        if (task == null) {
+            throw new TaskListException("Could not find a task with an ID of " + id + ".");
+        }
+        return task;
     }
 
-    private Optional<Task> find(TaskId id) {
+    // Busca la tarea en todos los proyectos; devuelve null si no existe.
+    private Task find(TaskId id) {
         for (Project project : projects.values()) {
-            Optional<Task> task = project.find(id);
-            if (task.isPresent()) {
+            Task task = project.find(id);
+            if (task != null) {
                 return task;
             }
         }
-        return Optional.empty();
+        return null;
     }
 
     private void advanceToFreeId() {
-        do {
+        lastId++;
+        while (find(currentId()) != null) {
             lastId++;
-        } while (find(currentId()).isPresent());
+        }
     }
 
     private TaskId currentId() {
